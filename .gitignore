@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs
+logs/
+*.log
+
+# Parquet
+parquet/
+
+# CSV
+csv/
+
+# IDE
+.vscode/
+.idea/
+
+# OCI
+.oci/
+
+# Python virtual env
+venv/
+
+# Secrets
+config/fusion_config.py
+config/snowflake_config.py
+
+# Wallets
+Wallet*
+wallet*
+
+# Temporary
+*.tmp
