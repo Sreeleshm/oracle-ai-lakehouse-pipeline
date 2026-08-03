@@ -26,10 +26,51 @@ venv/
 # Secrets
 config/fusion_config.py
 config/snowflake_config.py
+config/*password*
+config/*secret*
+config/*token*
 
-# Wallets
+#OCI  Wallets
 Wallet*
 wallet*
+wallet/
+Wallet_*/
+*.sso
+*.p12
+*.jks
+*.pem
+*.key
 
 # Temporary
 *.tmp
+
+
+# Virtual Environment
+venv/
+.venv/
+env/
+.env
+.env.*
+
+# Charts
+charts/
+*.html
+
+# Oracle Instant Client
+instantclient/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Test Files
+*.csv
+*.xlsx
+
+# Temporary Files
+tmp/
+temp/
+
+# FastAPI Cache
+.pytest_cache/
+.coverage
