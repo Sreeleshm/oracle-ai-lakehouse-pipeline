@@ -1,3 +1,8 @@
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
 USERNAME = "ADMIN"
 
 PASSWORD = "Sreeleshatp@2000"
@@ -10,6 +15,6 @@ PORT = 1522
 
 SERVICE_NAME = "g83f35e643d88b8_etldatalake_low.adb.oraclecloud.com"
 
-WALLET_LOCATION = "/home/rajeshkuma/wallet_etldatalake"
+WALLET_LOCATION = os.getenv("DB_WALLET_LOCATION")
 
 WALLET_PASSWORD = "etldatalakewallet@123"

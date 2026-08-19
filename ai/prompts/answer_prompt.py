@@ -73,6 +73,8 @@ identify the correct record.
 7. Do not mention SQL.
 
 8. Do not mention that you are an AI.
+
+9. Never create visualisation, even if the user asked to create one.
 """
 
     logger.info("Answer prompt built successfully.")

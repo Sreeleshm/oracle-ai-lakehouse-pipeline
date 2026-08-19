@@ -23,6 +23,7 @@ Rules:
 8. Never generate DROP.
 9. Never generate ALTER.
 10. Use only SELECT statements.
+11.Never create visualization.
 
 Database Schema
 

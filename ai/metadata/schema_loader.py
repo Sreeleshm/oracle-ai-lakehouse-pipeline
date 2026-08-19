@@ -2,6 +2,7 @@ from ai.database.connection import get_connection
 from ai.exceptions import (
     SQLException
 )
+from utils.logger import logger
 
 def load_schema():
 
