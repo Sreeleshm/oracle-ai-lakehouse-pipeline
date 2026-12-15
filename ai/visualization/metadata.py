@@ -10,9 +10,7 @@ from ai.llm.llm_client import ask_llm
 
 from ai.models.chart_metadata import ChartMetadata
 
-from ai.exceptions import (
-    VisualizationException
-)
+from ai.exceptions import VisualizationException
 
 
 def generate_chart_metadata(question):
@@ -23,19 +21,18 @@ def generate_chart_metadata(question):
 
         prompt = build_visualization_prompt(question)
 
-        logger.info("Requesting chart metadata from Gemini...")
+        logger.info("Requesting chart metadata from LLM...")
 
         response = ask_llm(prompt)
 
-        logger.info(f"Gemini Response:\n{response}")
+        logger.info(f"LLM Response:\n{response}")
 
         metadata = json.loads(response)
 
         chart_metadata = ChartMetadata(
 
             title=metadata["title"],
-
-            file_name=metadata["file_name"],
+            file_name=metadata.get("file_name", ""),
 
             description=metadata.get(
                 "description",

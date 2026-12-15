@@ -2,6 +2,10 @@ from utils.logger import logger
 
 
 def build_answer_prompt(question, dataframe):
+    """
+    Builds the prompt used by the LLM to generate
+    business insights from the SQL result.
+    """
 
     logger.info("========== Building Answer Prompt Started ==========")
 
@@ -10,7 +14,7 @@ def build_answer_prompt(question, dataframe):
         logger.info("Query returned no records.")
 
         return f"""
-You are a business analyst.
+You are an experienced Oracle ERP Business Analyst.
 
 The user asked:
 
@@ -18,7 +22,19 @@ The user asked:
 
 The SQL query returned no records.
 
-Respond politely and explain that no matching data was found.
+Instructions:
+
+1. Politely explain that no matching data was found.
+
+2. Suggest the user rephrase the question.
+
+3. Do not mention SQL.
+
+4. Do not mention databases.
+
+5. Do not mention AI.
+
+6. Keep the response under 50 words.
 """
 
     MAX_ROWS = 20
@@ -27,54 +43,91 @@ Respond politely and explain that no matching data was found.
 
         sample = dataframe.head(MAX_ROWS)
 
-        data_text = sample.to_markdown(index=False)
+        data_text = sample.to_json(
+            orient="records",
+            indent=2
+        )
 
         row_message = (
             f"The query returned {len(dataframe)} rows. "
-            f"Only the first {MAX_ROWS} rows are shown below."
+            f"Only the first {MAX_ROWS} rows are included below."
         )
 
     else:
 
-        data_text = dataframe.to_markdown(index=False)
+        data_text = dataframe.to_json(
+            orient="records",
+            indent=2
+        )
 
         row_message = (
             f"The query returned {len(dataframe)} rows."
         )
 
     prompt = f"""
-You are an experienced Oracle ERP business analyst.
+You are an experienced Oracle ERP Business Analyst.
 
-Answer the user's question using ONLY the supplied data.
+The user asked:
 
-User Question:
 {question}
 
-Returned Data:
+Below is a JSON representation of the SQL result.
+
 {data_text}
 
 {row_message}
 
-Instructions:
+The application will automatically display:
 
-1. Answer professionally.
+- the complete result table
 
-2. Do not invent information.
+- charts
 
-3. If the user asked for a count, answer with the count.
+- SQL query
 
-4. If the user asked for a person, customer, supplier, invoice or similar,
-identify the correct record.
+- totals
 
-5. If the result is a list, summarize the important observations.
+Your responsibility is ONLY to provide business insights.
 
-6. Keep the answer under 150 words.
+Strict Instructions:
 
-7. Do not mention SQL.
+1. Never reproduce the data.
 
-8. Do not mention that you are an AI.
+2. Never create Markdown tables.
 
-9. Never create visualisation, even if the user asked to create one.
+3. Never repeat every row.
+
+4. Never copy the JSON.
+
+5. Do not explain SQL.
+
+6. Focus on trends.
+
+7. Focus on comparisons.
+
+8. Focus on anomalies.
+
+9. Focus on business insights.
+
+10. Mention important records only if necessary.
+
+11. If only one record exists, briefly explain its business significance.
+
+12. If multiple records exist, summarize the overall pattern.
+
+13. If numeric values exist, describe the trend instead of repeating the numbers.
+
+14. Keep the answer between 50 and 120 words.
+
+15. Use short paragraphs or bullet points.
+
+16. Do not mention Oracle.
+
+17. Do not mention AI.
+
+18. Return ONLY the narrative explanation.
+
+Do not generate a table.
 """
 
     logger.info("Answer prompt built successfully.")

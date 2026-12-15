@@ -11,6 +11,8 @@ class ChartResponse:
 
     chart_title: Optional[str] = None
 
-    chart_file: Optional[str] = None
+    chart_html: Optional[str] = None
 
     error: Optional[str] = None
+
+    figure: Optional[dict] = None

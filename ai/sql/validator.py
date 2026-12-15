@@ -23,6 +23,9 @@ BLOCKED_KEYWORDS = [
     "DECLARE"
 ]
 
+class UnanswerableQuestion(SQLException):
+    """The SQL generator could not answer from the available schema."""
+
 
 def validate_sql(sql):
 
@@ -55,14 +58,7 @@ def validate_sql(sql):
             clean_sql = clean_sql.strip()
 
         if clean_sql == "CANNOT_ANSWER":
-
-            logger.error(
-                "LLM returned CANNOT_ANSWER."
-            )
-
-            raise ValueError(
-                "The AI could not generate SQL."
-            )
+            raise UnanswerableQuestion("The AI could not generate SQL.")
 
         sql_upper = clean_sql.upper()
 
@@ -101,6 +97,8 @@ def validate_sql(sql):
 
         return clean_sql
 
+    except UnanswerableQuestion:
+        raise
     except Exception as error:
 
         logger.exception(error)

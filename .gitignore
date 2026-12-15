@@ -43,7 +43,7 @@ Wallet_*/
 
 # Temporary
 *.tmp
-
+*.save
 
 # Virtual Environment
 venv/

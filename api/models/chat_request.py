@@ -17,3 +17,6 @@ class ChatRequest(BaseModel):
         default=None,
         description="Existing conversation ID. Leave empty to start a new conversation."
     )
+
+    suggest_title: bool = False
+    prior_turns: Optional[str] = Field(default=None, max_length=24000)
