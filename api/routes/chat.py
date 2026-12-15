@@ -12,7 +12,7 @@ from api.mapper import ResponseMapper
 from api.services import ChatService
 
 router = APIRouter(
-    prefix="/chat",
+    prefix="/api/v1/chat",
     tags=["Chat"]
 )
 
@@ -22,5 +22,7 @@ def chat(request: ChatRequest):
 
     return ChatService.process(
         question=request.question,
-        conversation_id=request.conversation_id
+        conversation_id=request.conversation_id,
+        suggest_title=request.suggest_title,
+        prior_turns=request.prior_turns
     )

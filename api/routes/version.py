@@ -1,18 +1,56 @@
+"""
+Version API
+
+Provides application version and build information.
+"""
+
+from datetime import datetime
+
 from fastapi import APIRouter
 
+from core.version import (
+    APP_NAME,
+    VERSION,
+    API_VERSION,
+    BUILD,
+    ENVIRONMENT,
+    AUTHOR,
+    DESCRIPTION
+)
+
 router = APIRouter(
-    prefix="/version",
+
+    prefix="/api/v1/version",
+
     tags=["Version"]
+
 )
 
 
-@router.get("")
+@router.get(
+    "",
+    summary="Application Version"
+)
 def version():
 
     return {
 
-        "application": "Oracle AI DB Assistant",
+        "application": APP_NAME,
 
-        "version": "1.0.0"
+        "description": DESCRIPTION,
+
+        "version": VERSION,
+
+        "api_version": API_VERSION,
+
+        "environment": ENVIRONMENT,
+
+        "build": BUILD,
+
+        "author": AUTHOR,
+
+        "server_time": datetime.utcnow().isoformat(),
+
+        "status": "UP"
 
     }

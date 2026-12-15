@@ -26,3 +26,5 @@ class ChatResponse(BaseModel):
     chart: Optional[Dict[str, Any]] = None
 
     error: Optional[str] = None
+
+    conversation_title: Optional[str] = None

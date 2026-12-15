@@ -24,9 +24,8 @@ def identify_chart_columns(dataframe):
             categorical_columns.append(column)
 
     if not categorical_columns:
-
-        logger.info("No categorical column found.")
-
+        if len(numeric_columns) >= 2:
+            return numeric_columns[0], numeric_columns[1]
         return None, None
 
     if not numeric_columns:

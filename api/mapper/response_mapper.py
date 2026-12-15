@@ -30,7 +30,10 @@ class ResponseMapper:
                 "generated": ai_response.chart.generated,
                 "chart_type": ai_response.chart.chart_type,
                 "chart_title": ai_response.chart.chart_title,
-                "chart_file": ai_response.chart.chart_file
+                "chart_file": None,
+                "chart_html": ai_response.chart.chart_html,
+                "figure": ai_response.chart.figure,
+                "error": ai_response.chart.error
             }
 
         return ChatResponse(

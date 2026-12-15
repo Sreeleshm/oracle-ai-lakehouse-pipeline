@@ -1,8 +1,10 @@
-from pathlib import Path
+import json
+from io import StringIO
 
 from utils.logger import logger
 
 from ai.models.chart_response import ChartResponse
+from ai.exceptions import VisualizationException
 from ai.models.visualization_response import VisualizationResponse
 
 from ai.visualization.metadata import generate_chart_metadata
@@ -13,15 +15,7 @@ from ai.visualization.chart_factory import (
     create_scatter_chart
 )
 
-from ai.ai_config.visualization_config import CHART_DIRECTORY
-
-from ai.visualization.utils import (
-    identify_chart_columns
-)
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-CHART_DIRECTORY = PROJECT_ROOT / CHART_DIRECTORY
+from ai.visualization.utils import identify_chart_columns
 
 
 def generate_visualization(
@@ -72,18 +66,10 @@ def generate_visualization(
                 error="Unable to identify suitable chart columns."
             )
 
-        metadata = generate_chart_metadata(question)
-
-        title = metadata.title
-
-        file_name = metadata.file_name + ".html"
-
-        CHART_DIRECTORY.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        chart_path = CHART_DIRECTORY / file_name
+        try:
+            title = generate_chart_metadata(question).title
+        except VisualizationException:
+            title = f"{y_column} by {x_column}"
 
         logger.info(f"Chart Type : {visualization.chart_type}")
         logger.info(f"X Column   : {x_column}")
@@ -129,9 +115,13 @@ def generate_visualization(
 
         )
 
+        logger.info("Generating chart HTML...")
+
+        buffer = StringIO()
+
         figure.write_html(
 
-            str(chart_path),
+            buffer,
 
             include_plotlyjs="cdn",
 
@@ -139,7 +129,9 @@ def generate_visualization(
 
         )
 
-        logger.info(f"Chart saved : {chart_path}")
+        chart_html = buffer.getvalue()
+
+        logger.info("Chart HTML generated successfully.")
 
         logger.info("========== Visualization Generation Finished ==========")
 
@@ -151,7 +143,8 @@ def generate_visualization(
 
             chart_title=title,
 
-            chart_file=str(chart_path)
+            chart_html=chart_html,
+            figure=json.loads(figure.to_json())
 
         )
 
@@ -166,4 +159,5 @@ def generate_visualization(
             generated=False,
 
             error=str(error)
+
         )

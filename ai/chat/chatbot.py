@@ -15,13 +15,12 @@ from ai.prompts.answer_prompt import build_answer_prompt
 
 from ai.llm.llm_client import ask_llm
 
-from ai.sql.validator import validate_sql
+from ai.sql.validator import UnanswerableQuestion, validate_sql
 from ai.sql.executor import execute_sql
 
-from ai.visualization.detector import detect_visualization
-from ai.visualization.generator import generate_visualization
+from ai.visualization.dynamic import chart_for_result
+from ai.chat.intent import plan_question
 
-from ai.models.chart_response import ChartResponse
 from ai.models.ai_response import AIResponse
 
 from ai.conversation import (
@@ -34,7 +33,24 @@ conversation_manager = ConversationManager()
 conversation_memory = ConversationMemory()
 
 
-def ask_database(question, conversation_id=None):
+def _text_reply(session, question, answer, start_time):
+    session.add_user_message(question)
+    session.add_assistant_message(answer)
+    return AIResponse(
+        conversation_id=session.conversation_id,
+        question=question,
+        answer=answer,
+        status="SUCCESS",
+        generated_sql="",
+        validated_sql="",
+        dataframe=None,
+        row_count=0,
+        show_table=False,
+        execution_time=round(time.time() - start_time, 2),
+    )
+
+
+def ask_database(question, conversation_id=None, prior_turns=None):
 
     # -------------------------------------------------------------
     # Get/Create Conversation Session
@@ -64,25 +80,29 @@ def ask_database(question, conversation_id=None):
 
         logger.info(f"User Question : {question}")
 
+        if question.strip().casefold().rstrip("!?. ").strip() in {
+            "hi", "hello", "hey", "hi there", "hello there",
+            "good morning", "good afternoon", "good evening",
+        }:
+            return _text_reply(
+                session, question,
+                "Hello! What would you like to know about your data? "
+                "For example, ask: How many orders are there?",
+                start_time,
+            )
+
         # ---------------------------------------------------------
         # Build Conversation Context
         # ---------------------------------------------------------
 
         logger.info("Building conversation context...")
 
-        conversation_context = conversation_memory.build_context(
-            session
-        )
-
-        if conversation_context:
-
-            logger.info("Conversation context generated.")
-
-            logger.info(conversation_context)
-
-        else:
-
-            logger.info("No previous conversation found.")
+        conversation_context = (prior_turns if prior_turns is not None
+                                else conversation_memory.build_context(session))
+        plan = plan_question(question, conversation_context)
+        if plan["mode"] == "text":
+            return _text_reply(session, question, plan["answer"], start_time)
+        analytical_question = plan["question"]
 
         # ---------------------------------------------------------
         # SQL Prompt
@@ -91,7 +111,7 @@ def ask_database(question, conversation_id=None):
         logger.info("Building SQL prompt...")
 
         sql_prompt = build_prompt(
-            user_question=question,
+            user_question=analytical_question,
             conversation_context=conversation_context
         )
 
@@ -113,9 +133,15 @@ def ask_database(question, conversation_id=None):
 
         logger.info("Validating SQL...")
 
-        validated_sql = validate_sql(
-            generated_sql
-        )
+        try:
+            validated_sql = validate_sql(generated_sql)
+        except UnanswerableQuestion:
+            return _text_reply(
+                session, question,
+                "I couldn't match that question to the available data. "
+                "Which records or measure would you like to look up?",
+                start_time,
+            )
 
         # ---------------------------------------------------------
         # Execute SQL
@@ -133,29 +159,9 @@ def ask_database(question, conversation_id=None):
 
         logger.info("Detecting visualization request...")
 
-        visualization = detect_visualization(
-            question
+        visualization, chart = chart_for_result(
+            analytical_question, plan.get("chart") or "auto", dataframe, question
         )
-
-        if visualization.show_chart:
-
-            logger.info("Generating visualization...")
-
-            chart = generate_visualization(
-
-                question,
-
-                dataframe,
-
-                visualization
-
-            )
-
-        else:
-
-            chart = ChartResponse(
-                generated=False
-            )
 
         # ---------------------------------------------------------
         # Business Answer
@@ -164,7 +170,7 @@ def ask_database(question, conversation_id=None):
         logger.info("Building answer prompt...")
 
         answer_prompt = build_answer_prompt(
-            question,
+            analytical_question,
             dataframe
         )
 
